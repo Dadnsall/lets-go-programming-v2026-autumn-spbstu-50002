@@ -16,9 +16,10 @@ type Conveyer struct {
 }
 
 func New(size int) *Conveyer {
-	return &Conveyer{
-		size:     size,
-		channels: make(map[string]chan string),
-		done:     make(chan struct{}),
-	}
+	conveyer := new(Conveyer)
+	conveyer.size = size
+	conveyer.channels = make(map[string]chan string)
+	conveyer.done = make(chan struct{})
+
+	return conveyer
 }

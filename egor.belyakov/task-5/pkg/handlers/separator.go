@@ -13,6 +13,7 @@ func SeparatorFunc(ctx context.Context, input chan string, outputs []chan string
 	}
 
 	next := 0
+
 	for ctx.Err() == nil {
 		select {
 		case <-ctx.Done():

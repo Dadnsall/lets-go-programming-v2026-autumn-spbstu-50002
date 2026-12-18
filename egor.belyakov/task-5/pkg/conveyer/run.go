@@ -15,24 +15,29 @@ func (c *Conveyer) Run(ctx context.Context) error {
 
 		return errAlreadyRun
 	}
+
 	c.started = true
 	c.mu.Unlock()
 
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	var workers sync.WaitGroup
-	var firstError sync.Once
-	var runErr error
+	var (
+		workers    sync.WaitGroup
+		firstError sync.Once
+		runErr     error
+	)
 
 	for _, handler := range c.handlers {
 		workers.Add(1)
+
 		go func() {
 			defer workers.Done()
 
 			if err := handler(runCtx); err != nil && runCtx.Err() == nil {
 				firstError.Do(func() {
 					runErr = err
+
 					cancel()
 				})
 			}

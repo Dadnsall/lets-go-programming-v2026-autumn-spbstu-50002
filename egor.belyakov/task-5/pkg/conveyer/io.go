@@ -14,7 +14,8 @@ var (
 
 func (c *Conveyer) Send(input, data string) error {
 	c.mu.Lock()
-	ch, exists := c.channels[input]
+
+	channel, exists := c.channels[input]
 	if !exists {
 		c.mu.Unlock()
 
@@ -30,26 +31,27 @@ func (c *Conveyer) Send(input, data string) error {
 		c.senders.Add(1)
 		c.mu.Unlock()
 	}
+
 	defer c.senders.Done()
 
 	select {
 	case <-c.done:
 		return errStopped
-	case ch <- data:
+	case channel <- data:
 		return nil
 	}
 }
 
 func (c *Conveyer) Recv(output string) (string, error) {
 	c.mu.Lock()
-	ch, exists := c.channels[output]
+	channel, exists := c.channels[output]
 	c.mu.Unlock()
 
 	if !exists {
 		return "", fmt.Errorf("%w: %q", errChanNotFound, output)
 	}
 
-	value, open := <-ch
+	value, open := <-channel
 	if !open {
 		return undefined, nil
 	}
